@@ -9,7 +9,7 @@ pip install -U langchain langchain-core
 pip install langchain-openai langchain-community langchain-text-splitters
 pip install python-dotenv 
 pip install chromadb pypdf
-pip install langchain-chroma
+pip install langchain_chroma
 ```
 
 

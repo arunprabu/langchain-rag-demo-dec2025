@@ -1,22 +1,31 @@
 from dotenv import load_dotenv
 load_dotenv()
 
+# importing chat model, embedding model
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+# importing Chroma vector store
 from langchain_chroma import Chroma
+# importing prompt template and output parser
 from langchain_core.prompts import ChatPromptTemplate
+# importing output parser and runnable passthrough
 from langchain_core.output_parsers import StrOutputParser
+# importing runnable passthrough
 from langchain_core.runnables import RunnablePassthrough
 
+# from the vector store directory -- we have to retrieve the answer
 PERSIST_DIR = "chroma_store"
+
 
 # 1) Recreate the vectorstore pointing to same directory/collection
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
 vectordb = Chroma(
-    collection_name="rag-pdf",
+    collection_name="hr-rag",
     embedding_function=embeddings,
     persist_directory=PERSIST_DIR,
 )
 
+# Create retriever from vectorstore - we will use this to retrieve relevant docs
+# search_kwargs is used to specify number of docs to retrieve
 retriever = vectordb.as_retriever(search_kwargs={"k": 4})
 # To filter by metadata: retriever = vectordb.as_retriever(search_kwargs={"k": 4, "filter": {"category": "HR Policy"}})
 
@@ -26,7 +35,7 @@ prompt = ChatPromptTemplate.from_messages(
         (
             "system",
             "You are a helpful assistant. Use the given context to answer the user's question. "
-            "If the answer is not in the context, say you don't know. "
+            "If the answer is not in the context, say 'I don\'t know'. "
             "When possible, cite the source document and page number in your answer.",
         ),
         (
@@ -36,7 +45,7 @@ prompt = ChatPromptTemplate.from_messages(
     ]
 )
 
-llm = ChatOpenAI(model="gpt-4.1-mini", temperature=0.1)
+llm = ChatOpenAI(model="gpt-4.1-mini", temperature=1)
 parser = StrOutputParser()
 
 
@@ -51,6 +60,7 @@ def format_docs(docs):
 
 from langchain_core.runnables import RunnablePassthrough
 
+
 rag_chain = (
     {
         "context": lambda x: format_docs(retriever.invoke(x["question"])),
@@ -63,6 +73,7 @@ rag_chain = (
 
 
 if __name__ == "__main__":
-    user_question = "Summarize the main idea of this PDF in 3 bullet points."
+    # user_question = "Summarize the main idea of this PDF in 3 bullet points."
+    user_question = "Tell me about leave policies in the organization."
     answer = rag_chain.invoke({"question": user_question})
     print(answer)
