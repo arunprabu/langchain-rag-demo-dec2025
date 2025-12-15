@@ -9,7 +9,6 @@ from langchain_chroma import Chroma
 
 PERSIST_DIR = "chroma_store"
 
-
 def ingest_pdf(pdf_path: str):
     # 1) Load PDF into LangChain Documents
     loader = PyPDFLoader(pdf_path)
@@ -22,13 +21,13 @@ def ingest_pdf(pdf_path: str):
             "category": "HR Policy",
             "department": "Human Resources",
             "document_type": "Knowledge Base",
-            "last_updated": "2025-12-15"
+            "last_updated": "2026-12-15"
         })
 
     # 3) Split into chunks
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,
-        chunk_overlap=200,
+        chunk_size=1000,  # token size approximation
+        chunk_overlap=200, # token size approximation
     )
     chunks = splitter.split_documents(docs)
 
@@ -37,9 +36,9 @@ def ingest_pdf(pdf_path: str):
 
     # 5) Create / update Chroma vector store (persisted on disk)
     vectordb = Chroma(
-        collection_name="rag-pdf",
-        embedding_function=embeddings,
-        persist_directory=PERSIST_DIR,
+        collection_name="hr-rag", # is similar to table name in RDBMS (postgres etc)
+        embedding_function=embeddings, 
+        persist_directory=PERSIST_DIR,  # directory on disk where the DB will be persisted
     )
     vectordb.add_documents(chunks)
 

@@ -5,10 +5,11 @@
 Install all required dependencies:
 
 ```bash
-pip3 install -U langchain langchain-core
-pip3 install langchain-openai langchain-community langchain-text-splitters
-pip3 install python-dotenv 
-pip3 install chromadb pypdf
+pip install -U langchain langchain-core
+pip install langchain-openai langchain-community langchain-text-splitters
+pip install python-dotenv 
+pip install chromadb pypdf
+pip install langchain-chroma
 ```
 
 
